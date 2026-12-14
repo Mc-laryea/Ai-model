@@ -1,4 +1,3 @@
-# CPU-first MVP. GPU acceleration requires a compatible TensorFlow/CUDA setup.
-deepface>=0.0.93
+# Dataset preparation dependencies only
 opencv-python>=4.9,<5
 numpy>=1.26,<3
