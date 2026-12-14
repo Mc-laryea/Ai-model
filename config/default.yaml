@@ -1,0 +1,26 @@
+# Initial configuration. Recognition thresholds must be calibrated on validation data.
+video:
+  source: "dataset/raw_videos"
+  output_dir: "outputs"
+  frame_stride: 1
+
+detection:
+  backend: "retinaface"
+  enforce_detection: false
+  min_face_size: 40
+
+recognition:
+  model_name: "ArcFace"
+  distance_metric: "cosine"
+  # Placeholder only; not a validated threshold or probability.
+  max_distance: 0.40
+  unknown_label: "UNKNOWN"
+
+tracking:
+  enabled: true
+  max_disappeared_frames: 20
+
+privacy:
+  require_consent_record: true
+  save_face_crops: false
+  save_embeddings: false
