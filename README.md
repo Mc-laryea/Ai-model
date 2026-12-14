@@ -1,12 +1,30 @@
-# AI Model — Dataset Preparation First
+# AI Model — Face Dataset and Recognition
 
-This repository currently prioritizes video dataset preparation. It extracts frames and creates a manifest for manual person-level annotation. It does not run face recognition during this stage.
+This is a consent-based class facial-recognition project. The current stage is dataset preparation and human-confirmed identity labeling; model training and recognition evaluation are not yet complete.
 
-## Confirmed identity labels
-- Tantoluwa — identified by the project owner as the man in black in the first supplied clip.
-- Lordina — identified by the project owner as the woman in the patterned top.
-- Patricia — identified by the project owner as the other woman in the white top.
-- UNKNOWN — use when the identity cannot be confidently confirmed.
+## Confirmed identities
+- Dr. Yaw Yeboah
+- Lordina
+- Patricia
+- Prince
+- David
+- Sir. Nathan
+- Ezekiel
+- Tantoluwa
+- UNKNOWN — use when identity is not confidently established.
+
+## Current dataset status
+The local review package currently contains 76 face crops:
+- Dr. Yaw Yeboah: 16
+- Lordina: 32
+- Tantoluwa: 22
+- Patricia: 2
+- Prince: 2
+- Unidentified / pending review: 2
+
+The 30 newly reviewed crops from IMG_0882 were confirmed by the project owner: the woman in the patterned top is Lordina and the man in black is Tantoluwa. These are multiple samples from one short clip, not 30 independent recording sessions.
+
+The local archive is named `Ai-model-face-dataset-confirmed-76.zip`. It contains the organized identity folders, crop images, review manifest, contact sheets and status notes. Raw source videos are not included.
 
 ## Setup (Windows / VS Code)
 Use Python 3.10 or 3.11:
@@ -16,46 +34,13 @@ Use Python 3.10 or 3.11:
     python -m pip install --upgrade pip
     pip install -r requirements.txt
 
-## Add videos and extract frames
-Copy source clips into dataset/raw_videos/ (this folder is local and ignored by Git), then run:
+## Dataset workflow
+See `DATASET_GUIDE.md` and `dataset/annotations/annotations_template.csv`. Keep one annotation per detected face, with a bounding box and a human-confirmed identity. Unknown faces must remain UNKNOWN or pending; do not guess.
 
-    python prepare_dataset.py extract
+The dataset must be split by source video, not by adjacent frames, to reduce near-duplicate leakage. At least three independent videos are required before a meaningful train/validation/test split.
 
-Default sampling is one frame per second. To sample twice per second:
+## Recognition stage
+Recognition code in `main.py` is an unvalidated MVP. Embeddings, threshold calibration, tracking, temporal smoothing, false-match analysis and held-out evaluation still need to be implemented and tested. Do not describe the model as accurate until those tests are complete.
 
-    python prepare_dataset.py extract --every-seconds 0.5
-
-To use a different video path:
-
-    python prepare_dataset.py extract --source "C:\Videos\clip.mov"
-
-The script saves images in dataset/extracted_frames/<video-name>/ and writes frame_manifest.csv with each image path, source video, frame index and timestamp. Identity and bounding-box fields remain blank for manual annotation.
-
-## Annotation
-See DATASET_GUIDE.md and dataset/annotations/annotations_template.csv. Use one row per person per frame. Ask the project owner whenever a person's label is unclear. Do not infer identity from clothing alone.
-
-## Split and validate
-After at least three distinct source videos are available:
-
-    python prepare_dataset.py split
-    python prepare_dataset.py validate
-
-The split keeps all frames from a source video in one partition to reduce near-duplicate leakage.
-
-## First supplied clip processed
-
-The first supplied clip (IMG_0882.MOV) has been extracted locally at one frame per second: 13 frames from 0s through 12s. A separate local dataset archive contains those frames, a frame manifest, and 35 person-level annotation rows for Tantoluwa, Lordina and Patricia. The boxes are approximate first-pass annotations and must be reviewed before training. This personal dataset is not committed to this repository.
-
-To render annotation overlays and check labels/box bounds after placing the dataset under dataset/:
-
-    python review_annotations.py
-
-The review tool expects dataset/annotations/annotations.csv and image paths relative to dataset/. It writes visual overlays to dataset/annotated_preview/.
-
-Only one source video is currently available, so no train/validation/test split has been assigned. Add more independent videos before splitting by source video.
-
-## Recognition stage (not part of current work)
-Recognition code is retained in main.py for later development. Its dependencies are separated in requirements-recognition.txt and should not be installed during dataset preparation. Recognition, embeddings, tracking, threshold calibration and evaluation have not been validated.
-
-## Privacy
-Never commit raw videos, extracted frames, named annotation exports, face crops, embeddings or model weights to GitHub, even in a private repository. Keep personal data local or in approved access-controlled storage. The repository contains source code and blank templates only.
+## Data handling
+The repository is private. Face crops and identity annotations are biometric personal data; restrict repository access to people who need it for the class assignment, do not publish it, and remove a person's data and derived samples if consent is withdrawn. Do not commit credentials, access tokens or unrelated personal information.
