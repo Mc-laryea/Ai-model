@@ -42,6 +42,18 @@ After at least three distinct source videos are available:
 
 The split keeps all frames from a source video in one partition to reduce near-duplicate leakage.
 
+## First supplied clip processed
+
+The first supplied clip (IMG_0882.MOV) has been extracted locally at one frame per second: 13 frames from 0s through 12s. A separate local dataset archive contains those frames, a frame manifest, and 35 person-level annotation rows for Tantoluwa, Lordina and Patricia. The boxes are approximate first-pass annotations and must be reviewed before training. This personal dataset is not committed to this repository.
+
+To render annotation overlays and check labels/box bounds after placing the dataset under dataset/:
+
+    python review_annotations.py
+
+The review tool expects dataset/annotations/annotations.csv and image paths relative to dataset/. It writes visual overlays to dataset/annotated_preview/.
+
+Only one source video is currently available, so no train/validation/test split has been assigned. Add more independent videos before splitting by source video.
+
 ## Recognition stage (not part of current work)
 Recognition code is retained in main.py for later development. Its dependencies are separated in requirements-recognition.txt and should not be installed during dataset preparation. Recognition, embeddings, tracking, threshold calibration and evaluation have not been validated.
 
