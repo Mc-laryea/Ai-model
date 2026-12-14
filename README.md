@@ -1,75 +1,49 @@
-# AI Model — Multi-Face Recognition MVP
+# AI Model — Dataset Preparation First
 
-A local, consent-based Python application for detecting multiple faces, matching them against enrolled people, drawing bounding boxes, and displaying enrolled folder names or UNKNOWN.
+This repository currently prioritizes video dataset preparation. It extracts frames and creates a manifest for manual person-level annotation. It does not run face recognition during this stage.
 
-## Enrollment data layout
+## Confirmed identity labels
+- Tantoluwa — identified by the project owner as the man in black in the first supplied clip.
+- Lordina — identified by the project owner as the woman in the patterned top.
+- Patricia — identified by the project owner as the other woman in the white top.
+- UNKNOWN — use when the identity cannot be confidently confirmed.
 
-Create one folder per person who has explicitly consented to enrollment. The folder name becomes the display label.
-
-    dataset/known_faces/
-      Person_A/
-        front.jpg
-        side.jpg
-      Person_B/
-        front.jpg
-
-Use multiple clear photos per person. Prefer one face per enrollment image.
-
-## Windows 11 setup
-
-Use Python 3.10 or 3.11 for the initial environment:
+## Setup (Windows / VS Code)
+Use Python 3.10 or 3.11:
 
     py -3.11 -m venv .venv
     .\.venv\Scripts\Activate.ps1
     python -m pip install --upgrade pip
     pip install -r requirements.txt
 
-If PowerShell blocks activation:
+## Add videos and extract frames
+Copy source clips into dataset/raw_videos/ (this folder is local and ignored by Git), then run:
 
-    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-    .\.venv\Scripts\Activate.ps1
+    python prepare_dataset.py extract
 
-## Build the local face database
+Default sampling is one frame per second. To sample twice per second:
 
-    python main.py enroll
+    python prepare_dataset.py extract --every-seconds 0.5
 
-This creates dataset/embeddings/embeddings.json locally. It is excluded from Git.
+To use a different video path:
 
-## Process a recorded video
+    python prepare_dataset.py extract --source "C:\Videos\clip.mov"
 
-    python main.py run --source "C:\path\to\video.mp4"
+The script saves images in dataset/extracted_frames/<video-name>/ and writes frame_manifest.csv with each image path, source video, frame index and timestamp. Identity and bounding-box fields remain blank for manual annotation.
 
-Default annotated output: outputs/annotated.mp4.
+## Annotation
+See DATASET_GUIDE.md and dataset/annotations/annotations_template.csv. Use one row per person per frame. Ask the project owner whenever a person's label is unclear. Do not infer identity from clothing alone.
 
-## Use the webcam
+## Split and validate
+After at least three distinct source videos are available:
 
-    python main.py run --source webcam
+    python prepare_dataset.py split
+    python prepare_dataset.py validate
 
-Press Q or Esc in the preview window to stop.
+The split keeps all frames from a source video in one partition to reduce near-duplicate leakage.
 
-## Useful options
+## Recognition stage (not part of current work)
+Recognition code is retained in main.py for later development. Its dependencies are separated in requirements-recognition.txt and should not be installed during dataset preparation. Recognition, embeddings, tracking, threshold calibration and evaluation have not been validated.
 
-- --threshold 0.68: initial cosine-distance cutoff. This is not calibrated and is not a probability.
-- --frame-skip 2: analyse every second frame to reduce processing load; boxes are reused between analysed frames.
-- --output outputs/test.mp4: choose an output path.
-- --output "": disable saving.
-- --no-display: process without a preview window.
-
-## Implementation notes
-
-The MVP uses DeepFace with ArcFace embeddings and OpenCV detection. It is CPU-first. GPU acceleration depends on compatible TensorFlow/CUDA versions and drivers; GPU operation has not been verified. Face analysis on every frame can be slow. Tracking and temporal smoothing are not implemented yet.
-
-The default threshold is only a starting point. Calibrate it using separate, consented validation footage and measure false accepts and false rejects. Similarity distance is not a confidence probability, and a match is not proof of identity.
-
-## Privacy and data handling
-
-- Enroll only people who knowingly consent to this specific use.
-- Do not use this system to identify strangers or conduct covert monitoring.
-- Never commit raw videos, face crops, identity labels, embeddings, or model weights to GitHub. A private repository is not a biometric-data vault.
-- Keep sensitive data local with restricted access. Delete source enrollment images and derived embeddings if consent is withdrawn.
-- Keep enrollment samples separate from evaluation footage. Do not test on the same images used to enroll people.
-- Do not use recognition as the sole basis for consequential decisions.
-
-## Current status
-
-The first code version is committed, but it has not yet been executed on the target computer or tested with the actual dataset. Next: confirm the home computer's Python version and operating system, run installation, then inspect the supplied videos and their annotation format. We will then add annotation parsing, tracking, threshold calibration, and evaluation.
+## Privacy
+Never commit raw videos, extracted frames, named annotation exports, face crops, embeddings or model weights to GitHub, even in a private repository. Keep personal data local or in approved access-controlled storage. The repository contains source code and blank templates only.
