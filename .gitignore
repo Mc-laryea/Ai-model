@@ -16,6 +16,9 @@ env/
 config/local.yaml
 
 # Sensitive biometric data: NEVER commit these
+# Raw annotation exports may contain names and bounding boxes; keep them local.
+dataset/annotations/*.csv
+!dataset/annotations/annotations_template.csv
 dataset/raw_videos/*
 dataset/extracted_frames/*
 dataset/known_faces/*
