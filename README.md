@@ -1,90 +1,75 @@
-# AI Model — Facial Recognition System
+# AI Model — Multi-Face Recognition MVP
 
-A Python project for consent-based face detection, identity matching, and visual annotation in recorded video and live webcam streams.
+A local, consent-based Python application for detecting multiple faces, matching them against enrolled people, drawing bounding boxes, and displaying enrolled folder names or UNKNOWN.
 
-## Planned behavior
-- Detect multiple faces in a frame.
-- Compare detected faces against an explicitly enrolled identity dataset.
-- Draw a bounding box and the enrolled person's name for a confident match.
-- Label unmatched faces as `UNKNOWN`.
-- Support recorded video and webcam input.
-- Keep enrollment records, face images, embeddings, and raw footage private.
+## Enrollment data layout
 
-## Project status
-**Stage 1 — Repository foundation.** The repository structure and project rules are being established. The recognition pipeline is not yet validated against a real dataset. Thresholds and model choices must be evaluated on separate validation footage before deployment.
+Create one folder per person who has explicitly consented to enrollment. The folder name becomes the display label.
 
-## Repository layout
-```text
-AI-model/
-├── config/default.yaml
-├── dataset/
-│   ├── annotations/
-│   ├── extracted_frames/
-│   ├── known_faces/
-│   ├── embeddings/
-│   └── raw_videos/
-├── models/
-├── outputs/
-├── src/
-│   ├── detection/
-│   ├── recognition/
-│   ├── tracking/
-│   └── visualization/
-├── tests/
-├── .gitignore
-├── main.py
-└── requirements.txt
-```
+    dataset/known_faces/
+      Person_A/
+        front.jpg
+        side.jpg
+      Person_B/
+        front.jpg
 
-## Privacy and consent
-1. Enroll only people who have given informed consent for this specific use.
-2. Do not use this project to identify strangers or monitor people without their knowledge.
-3. Keep raw videos, face crops, identity labels, and biometric embeddings out of Git. The ignore rules help prevent accidental commits, but inspect `git status` before pushing.
-4. Store sensitive data locally in access-controlled storage. A private GitHub repository is not a biometric-data vault.
-5. Support deletion of a person's enrollment data and derived embeddings when consent is withdrawn.
-6. Treat recognition as a tentative match, not proof of identity. Do not use it for consequential decisions.
+Use multiple clear photos per person. Prefer one face per enrollment image.
 
-## Initial setup
-Recommended starting environment: Python 3.10 or 3.11.
+## Windows 11 setup
 
-### Windows PowerShell
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+Use Python 3.10 or 3.11 for the initial environment:
 
-If PowerShell blocks activation, run:
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
+    py -3.11 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install --upgrade pip
+    pip install -r requirements.txt
 
-### Linux / macOS
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+If PowerShell blocks activation:
 
-DeepFace may download model weights the first time it is used. Runtime compatibility and model downloads will be checked during implementation; successful installation alone does not mean the pipeline is production-ready.
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+    .\.venv\Scripts\Activate.ps1
 
-## Dataset plan
-Keep original videos in `dataset/raw_videos/` locally. Do not upload them to this repository. The annotation schema will be finalized after reviewing the footage and agreeing on consent and identity rules. Enrollment samples and evaluation footage must be kept separate.
+## Build the local face database
 
-## Hardware information needed
-- Operating system and version
-- CPU model
-- RAM
-- GPU model and available VRAM, if any
-- Python version
+    python main.py enroll
 
-## Next milestones
-1. Confirm the development machine and Python environment.
-2. Inspect supplied videos and establish consent and annotation rules.
-3. Build repeatable frame extraction and annotation tools.
-4. Implement detection, embedding generation, matching, and tracking.
-5. Evaluate false matches and missed matches on held-out footage.
-6. Add webcam/video commands and export annotated results.
+This creates dataset/embeddings/embeddings.json locally. It is excluded from Git.
+
+## Process a recorded video
+
+    python main.py run --source "C:\path\to\video.mp4"
+
+Default annotated output: outputs/annotated.mp4.
+
+## Use the webcam
+
+    python main.py run --source webcam
+
+Press Q or Esc in the preview window to stop.
+
+## Useful options
+
+- --threshold 0.68: initial cosine-distance cutoff. This is not calibrated and is not a probability.
+- --frame-skip 2: analyse every second frame to reduce processing load; boxes are reused between analysed frames.
+- --output outputs/test.mp4: choose an output path.
+- --output "": disable saving.
+- --no-display: process without a preview window.
+
+## Implementation notes
+
+The MVP uses DeepFace with ArcFace embeddings and OpenCV detection. It is CPU-first. GPU acceleration depends on compatible TensorFlow/CUDA versions and drivers; GPU operation has not been verified. Face analysis on every frame can be slow. Tracking and temporal smoothing are not implemented yet.
+
+The default threshold is only a starting point. Calibrate it using separate, consented validation footage and measure false accepts and false rejects. Similarity distance is not a confidence probability, and a match is not proof of identity.
+
+## Privacy and data handling
+
+- Enroll only people who knowingly consent to this specific use.
+- Do not use this system to identify strangers or conduct covert monitoring.
+- Never commit raw videos, face crops, identity labels, embeddings, or model weights to GitHub. A private repository is not a biometric-data vault.
+- Keep sensitive data local with restricted access. Delete source enrollment images and derived embeddings if consent is withdrawn.
+- Keep enrollment samples separate from evaluation footage. Do not test on the same images used to enroll people.
+- Do not use recognition as the sole basis for consequential decisions.
+
+## Current status
+
+The first code version is committed, but it has not yet been executed on the target computer or tested with the actual dataset. Next: confirm the home computer's Python version and operating system, run installation, then inspect the supplied videos and their annotation format. We will then add annotation parsing, tracking, threshold calibration, and evaluation.
