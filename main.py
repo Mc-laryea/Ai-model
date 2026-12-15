@@ -33,22 +33,31 @@ LOG = logging.getLogger("ai_model")
 
 
 def detect_and_embed(
-    frame: np.ndarray, detector: str, model: str
+    frame: np.ndarray, detector: str, model: str, embed: bool = True
 ) -> list[dict[str, Any]]:
-    """Detect every face and return its bounding box plus ArcFace embedding."""
+    """Detect faces; optionally compute ArcFace embeddings for recognition."""
     try:
-        result = DeepFace.represent(
+        if embed:
+            result = DeepFace.represent(
+                img_path=frame,
+                model_name=model,
+                detector_backend=detector,
+                enforce_detection=True,
+                align=True,
+                normalization="ArcFace",
+            )
+            return result if isinstance(result, list) else [result]
+        extracted = DeepFace.extract_faces(
             img_path=frame,
-            model_name=model,
             detector_backend=detector,
             enforce_detection=True,
             align=True,
-            normalization="ArcFace",
+            color_face="bgr",
         )
-        return result if isinstance(result, list) else [result]
+        return [{"facial_area": item.get("facial_area", {})} for item in extracted]
     except Exception as exc:
         # DeepFace raises when no face is detected; that is normal for video frames.
-        LOG.debug("No face detected / embedding unavailable: %s", exc)
+        LOG.debug("No face detected / feature extraction unavailable: %s", exc)
         return []
 
 
@@ -214,7 +223,7 @@ def run_inference(
             if not ok:
                 break
             if frame_index % frame_skip == 0:
-                cached_faces = detect_and_embed(frame, detector, model)
+                cached_faces = detect_and_embed(frame, detector, model, embed=(mode == "recognize"))
             annotated = draw_results(
                 frame.copy(), cached_faces, database, threshold, mode
             )
