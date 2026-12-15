@@ -1,0 +1,6 @@
+# Optional GPU runtime notes:
+# DeepFace currently uses TensorFlow for ArcFace. On native Windows, recent
+# TensorFlow versions generally run on CPU; for NVIDIA GPU acceleration use
+# a supported Linux/WSL2 CUDA + cuDNN environment and install a compatible
+# TensorFlow build there. Do not blindly install CUDA wheels on native Windows.
+-r requirements.txt
