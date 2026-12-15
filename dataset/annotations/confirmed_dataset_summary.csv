@@ -1,7 +1,10 @@
 identity,confirmed_face_crops,pending_review,source_video_notes
-Dr Yaw Yeboah,16,0,"IMG_0881; requires additional independent clips"
-Lordina,32,0,"IMG_0881 and IMG_0882; IMG_0882 includes 14 newly confirmed samples"
-Tantoluwa,22,0,"IMG_0882; IMG_0882 includes 16 newly confirmed samples"
-Patricia,2,0,"IMG_0881 and IMG_0882; insufficient for training"
-Prince,2,0,"IMG_0881; insufficient for training"
-UNKNOWN,0,2,"Two crops retained for later review"
+Dr. Yaw Yeboah,20,0,IMG_0881; needs additional independent clips
+Lordina,33,0,IMG_0881 and IMG_0882; several samples are adjacent frames
+Tantoluwa,22,0,IMG_0882; several samples are adjacent frames
+David,5,0,IMG_0881; needs additional independent clips
+Patricia,2,0,IMG_0881 and IMG_0882; insufficient for robust recognition
+Prince,2,0,IMG_0881; insufficient for robust recognition
+Ezekiel,2,0,IMG_0881; insufficient for robust recognition
+Sir. Nathan,2,0,IMG_0881; insufficient for robust recognition
+TOTAL,88,0,88 confirmed crops; 0 pending
