@@ -33,22 +33,17 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 First run downloads the required DeepFace model weights automatically. Keep an internet connection available for that initial download.
 
-## 2. Put the confirmed images into identity folders
+## 2. Import the confirmed dataset
 
-```text
-dataset/
-  known_faces/
-    Dr_Yaw_Yeboah/
-    Lordina/
-    Patricia/
-    Prince/
-    David/
-    Sir_Nathan/
-    Ezekiel/
-    Tantoluwa/
+The 88 confirmed face crops are packaged separately as `Ai-model-enrollment-ready.zip`. Extract it into the repository root so the images land in `dataset/known_faces/<Identity>/` and the reviewed manifest lands in `dataset/annotations/`.
+
+You can use the helper script:
+
+```powershell
+.\scripts\import_confirmed_dataset.ps1 -ArchivePath "C:\\path\\to\\Ai-model-enrollment-ready.zip"
 ```
 
-Use only the face crops that have already been confirmed. Do not add uncertain candidates or raw class videos. Use several genuinely different images per person where available; adjacent frames from one clip are highly correlated and do not prove generalization.
+The identity folders are Dr_Yaw_Yeboah, Lordina, Patricia, Prince, David, Sir_Nathan, Ezekiel and Tantoluwa. Use only the confirmed crops. Do not add rejected candidates or raw class videos. Several samples are adjacent frames from the same clips, so the dataset is suitable for an initial pipeline test but not a claim of robust real-world accuracy.
 
 ## 3. Extract facial features (enrollment)
 
