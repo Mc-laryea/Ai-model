@@ -9,29 +9,26 @@ env/
 .mypy_cache/
 .ruff_cache/
 
-# Environment and local configuration
+# Secrets / local config
 .env
 .env.*
 !.env.example
-config/local.yaml
 
-# Sensitive biometric data: NEVER commit these
-# Raw annotation exports may contain names and bounding boxes; keep them local.
-dataset/annotations/*.csv
-!dataset/annotations/annotations_template.csv
-dataset/raw_videos/*
+# Raw source footage stays local
+ dataset/raw_videos/*
 dataset/extracted_frames/*
-dataset/known_faces/*
-dataset/embeddings/*
 !dataset/raw_videos/.gitkeep
 !dataset/extracted_frames/.gitkeep
-!dataset/known_faces/.gitkeep
-!dataset/embeddings/.gitkeep
 
-# Generated outputs and model weights
+# Derived biometric embeddings and generated output stay local
+ dataset/embeddings/*
 outputs/*
 models/*
+!dataset/embeddings/.gitkeep
 !models/.gitkeep
+
+# Keep labelled face crops and reviewed annotations in this private class repo.
+# Do not make this repository public; remove data if consent is withdrawn.
 
 # IDE / OS
 .vscode/
