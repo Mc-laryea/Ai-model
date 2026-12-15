@@ -9,26 +9,27 @@ env/
 .mypy_cache/
 .ruff_cache/
 
-# Secrets / local config
+# Secrets and local configuration
 .env
 .env.*
 !.env.example
 
-# Raw source footage stays local
- dataset/raw_videos/*
+# Raw source videos and extracted full frames stay local
+dataset/raw_videos/*
 dataset/extracted_frames/*
 !dataset/raw_videos/.gitkeep
 !dataset/extracted_frames/.gitkeep
 
-# Derived biometric embeddings and generated output stay local
- dataset/embeddings/*
+# Generated biometric embeddings, outputs and model weights stay local
+dataset/embeddings/*
 outputs/*
 models/*
 !dataset/embeddings/.gitkeep
+!outputs/.gitkeep
 !models/.gitkeep
 
-# Keep labelled face crops and reviewed annotations in this private class repo.
-# Do not make this repository public; remove data if consent is withdrawn.
+# Confirmed face crops and reviewed identity annotations are intentionally
+# tracked in this PRIVATE class repository. Never make this repository public.
 
 # IDE / OS
 .vscode/
