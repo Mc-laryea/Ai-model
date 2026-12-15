@@ -1,3 +1,4 @@
-# Dataset preparation dependencies only
+# Core face detection / recognition stack (Python 3.10 or 3.11 recommended)
 opencv-python>=4.9,<5
 numpy>=1.26,<3
+deepface>=0.0.93
