@@ -1,8 +1,11 @@
 # AI Model — Face Detection & Recognition
 
-A local, consent-based class project for detecting faces and recognizing enrolled classmates. The system uses **OpenCV + DeepFace + ArcFace**. It does not train a neural network from scratch: ArcFace generates a numerical embedding for each enrolled face, and live embeddings are compared with those stored locally.
+A local, consent-based class project for detecting faces and identifying enrolled classmates. The project uses **OpenCV + DeepFace + pretrained ArcFace**.
+
+> Important terminology: ArcFace is a pretrained recognition model. The project does not train a new neural network from scratch. Its training/enrollment stage detects the confirmed face crops, extracts ArcFace feature vectors (embeddings), and stores them in a local database. Live inference extracts a new vector and compares it with the enrolled vectors.
 
 ## Confirmed identity roster
+
 - Dr. Yaw Yeboah
 - Lordina
 - Patricia
@@ -12,10 +15,11 @@ A local, consent-based class project for detecting faces and recognizing enrolle
 - Ezekiel
 - Tantoluwa
 
-The recognition system must return `UNKNOWN` when no enrolled identity is a sufficiently close match. Names are folder names under `dataset/known_faces/`.
+Names are taken from the folder names under `dataset/known_faces/`. A person who is not confidently matched must be labelled `UNKNOWN`.
 
-## 1. Install (Windows / VS Code)
-Use Python 3.10 or 3.11. In the repository terminal:
+## 1. Install on Windows
+
+Use Python 3.10 or 3.11. Open the repository folder in VS Code, then open **Terminal → New Terminal**.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -24,60 +28,125 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-If PowerShell blocks activation, run this once in that terminal:
+If PowerShell blocks virtual-environment activation, run:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
-First run downloads the required DeepFace model weights automatically. Keep an internet connection available for that initial download.
+If the `py -3.11` command is unavailable, install Python 3.11 and enable the Python Launcher, or use the installed version with `python -m venv .venv`.
 
-## 2. Import the confirmed dataset
+The first model run may download DeepFace/ArcFace weights. Keep an internet connection available until the download finishes.
 
-The 88 confirmed face crops are packaged separately as `Ai-model-enrollment-ready.zip`. Extract it into the repository root so the images land in `dataset/known_faces/<Identity>/` and the reviewed manifest lands in `dataset/annotations/`.
+## 2. Add the dataset when ready
 
-You can use the helper script:
+Place only confirmed, consented face crops in this structure:
 
-```powershell
-.\scripts\import_confirmed_dataset.ps1 -ArchivePath "C:\\path\\to\\Ai-model-enrollment-ready.zip"
+```text
+dataset/
+  known_faces/
+    Dr_Yaw_Yeboah/
+      face_001.jpg
+      face_002.jpg
+    Lordina/
+      face_001.jpg
+    Patricia/
+    Prince/
+    David/
+    Sir_Nathan/
+    Ezekiel/
+    Tantoluwa/
 ```
 
-The identity folders are Dr_Yaw_Yeboah, Lordina, Patricia, Prince, David, Sir_Nathan, Ezekiel and Tantoluwa. Use only the confirmed crops. Do not add rejected candidates or raw class videos. Several samples are adjacent frames from the same clips, so the dataset is suitable for an initial pipeline test but not a claim of robust real-world accuracy.
+Each image should contain one clearly visible face. The folder name becomes the recognised identity label. The current confirmed dataset archive is distributed separately; extract it into the repository root and check that the folders above exist before enrollment. Do not add raw class videos, rejected candidates, or unconfirmed images.
 
-## 3. Extract facial features (enrollment)
+## 3. Enrollment / feature extraction
 
-```powershell
-python main.py enroll
-```
-
-This detects faces in the labelled folders, extracts ArcFace embeddings, and writes a local database to `dataset/embeddings/arcface_embeddings.json`. The embedding database is generated locally and is ignored by Git.
-
-## 4. Run live webcam inference
+After adding the dataset, run:
 
 ```powershell
-python main.py run --source webcam --mode recognize
+python train.py
 ```
 
-Press **Q** or **ESC** to stop. For face detection only (boxes without identity matching):
+This is the project's enrollment or feature-extraction stage. It:
+1. Reads each identity folder.
+2. Detects the face in each image.
+3. Selects the largest face in the labelled crop.
+4. Extracts the pretrained ArcFace embedding.
+5. Saves the local database to `dataset/embeddings/arcface_embeddings.json`.
+
+Optional arguments:
 
 ```powershell
-python main.py run --source webcam --mode detect
+python train.py --detector retinaface
+python train.py --min-images 2
+python train.py --recursive
 ```
 
-For a video file:
+Use `--recursive` only if identity folders contain nested folders. The default detector is OpenCV for a lighter initial setup. RetinaFace may improve detection in some conditions but is slower and may require additional downloads.
+
+The embeddings file is intentionally excluded from Git. Re-run `python train.py` whenever the enrolled face images change.
+
+## 4. Live webcam inference
+
+Recognition (requires the enrollment database):
 
 ```powershell
-python main.py run --source "path\\to\\class_video.mp4" --mode recognize --output outputs/annotated.mp4
+python inference.py --source webcam --mode recognize
 ```
 
-For a different camera index, use e.g. `--source 1`. Use `--frame-skip 2` to run detection every second frame if the webcam is slow.
+Detection only (draws boxes without names; does not require enrollment):
 
-## 5. Important model limitations
-- The default cosine-distance threshold of 0.68 is a **starting value, not a validated accuracy claim**. It must be calibrated with separate test footage containing both enrolled classmates and unknown people.
-- The current matcher uses nearest stored embedding. It is an MVP; tracking, temporal voting, per-person score analysis and formal false-accept/false-reject evaluation are future improvements.
-- Several identities have very few confirmed images. Recognition performance for them will be weak until more varied, independently captured examples are added.
-- On native Windows, TensorFlow commonly runs DeepFace inference on CPU. For NVIDIA GPU acceleration, use a compatible Linux/WSL2 CUDA + cuDNN setup; do not assume installing this requirements file enables GPU support on Windows.
+```powershell
+python inference.py --source webcam --mode detect
+```
 
-## Data handling
-This repository contains face images and identity labels, which are sensitive biometric data. Keep the repository private, limit access to classmates who need it for the assignment, do not publish it, and remove a person's images and derived embeddings if consent is withdrawn. Raw videos, generated embeddings, credentials and inference outputs are excluded from version control.
+Press **Q** or **ESC** in the preview window to stop.
+
+For a recorded video:
+
+```powershell
+python inference.py --source "path\\to\\class_video.mp4" --mode recognize --output outputs/annotated.mp4
+```
+
+Use a different camera index with `--source 1`. If the camera is slow, analyse every second frame:
+
+```powershell
+python inference.py --source webcam --mode recognize --frame-skip 2
+```
+
+To save a video without opening a preview window:
+
+```powershell
+python inference.py --source "path\\to\\class_video.mp4" --mode recognize --output outputs/annotated.mp4 --no-display
+```
+
+The live system draws a bounding box around each detected face. Known identities are labelled with their name; unmatched faces are labelled `UNKNOWN`.
+
+## 5. Recognition threshold and evaluation
+
+The default cosine-distance threshold is `0.68`. This is a **provisional starting value**, not a measured accuracy result. A smaller distance means a closer embedding match. The threshold must be calibrated using separate test footage containing enrolled people and people who are not enrolled.
+
+```powershell
+python inference.py --source webcam --mode recognize --threshold 0.60
+```
+
+Do not choose a threshold just because it recognises one person correctly. Evaluate false matches and missed matches across different lighting, camera angles, distances, and expressions. Some identities currently have very few confirmed images, so their recognition results may be unreliable.
+
+## 6. Troubleshooting
+
+- **No face detected:** use clear, front-facing face crops with adequate resolution; try `--detector retinaface` during enrollment.
+- **Embedding database missing:** add the confirmed face folders, then run `python train.py`.
+- **Webcam will not open:** close other apps using the camera; try `--source 1` if the default camera index is not correct.
+- **Slow webcam:** try `--frame-skip 2` or `3`.
+- **PowerShell activation blocked:** use the process-scoped execution-policy command in the installation section.
+- **First run is slow:** DeepFace may be downloading pretrained model weights.
+
+## 7. Limitations and data handling
+
+- This is a prototype, not a production-grade biometric security system.
+- Several identities have only a small number of samples, and some images may be adjacent frames from the same clip. This limits generalisation.
+- The matcher currently uses nearest-neighbour cosine distance. Face tracking, temporal voting, systematic threshold calibration, and formal false-accept/false-reject evaluation are future improvements.
+- On native Windows, TensorFlow may run on CPU. NVIDIA GPU acceleration requires a compatible TensorFlow, CUDA, and cuDNN environment; installing the base requirements does not guarantee GPU use.
+- Face images and identity labels are sensitive biometric data. Keep this repository private, restrict access, do not publish the images, and remove a person's images and derived embeddings if consent is withdrawn.
